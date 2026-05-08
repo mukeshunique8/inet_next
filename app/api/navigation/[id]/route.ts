@@ -3,8 +3,9 @@ import prisma from "@/lib/prismaClient";
 import { getCurrentUser } from "@/lib/auth";
 import { successResponse, errorResponse } from "@/lib/response";
 
-export async function PUT(request: Request, { params }: { params: { id: string } }) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const currentUser = await getCurrentUser();
+  const { id } = await params;
 
   if (!currentUser) {
     return NextResponse.json(errorResponse("Not authenticated"), { status: 401 });
@@ -14,7 +15,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     const data = await request.json();
 
     const updatedItem = await prisma.navigation.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         ...data,
         updatedById: currentUser.id,
@@ -29,8 +30,9 @@ export async function PUT(request: Request, { params }: { params: { id: string }
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const currentUser = await getCurrentUser();
+  const { id } = await params;
 
   if (!currentUser) {
     return NextResponse.json(errorResponse("Not authenticated"), { status: 401 });
@@ -38,7 +40,7 @@ export async function DELETE(request: Request, { params }: { params: { id: strin
 
   try {
     await prisma.navigation.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(successResponse("Navigation item deleted"));
